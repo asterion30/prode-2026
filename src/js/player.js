@@ -3,15 +3,94 @@
 // DevSecOps Hardened: No inline scripts, CSP compliant, Mobile-Ready
 // ==============================================================================
 
+// Lista completa y verificada de las 52 canciones de Asterion30
+const ASTERION_TRACKS = [
+  'SK8bhuGcmmU', 'hN3Ey6pkvRU', 'xVBP3WpnPkA', 'Xio6N5rmYaE',
+  'NDodkN0o_No', 'dem-zDhfqS8', 'Ghd66dTfEqY', '1VXSf0SUgFY',
+  'wbSmtxjCxhE', 'QV453XFlwUE', 'MG-x3uUuS0g', '6JUFr70lhE0',
+  '4vr1Ec4NtKM', 'xbPO9ispr4c', 'mHcox1NbVrI', 'lfIWaWnLdtM',
+  'Pbxr78ibmdU', 'QheqVJWxiQ8', 'fYcMtAdAY9w', 'EQF1G7i56f0',
+  'MU63QyOfSY4', 'DQuXCcHY-tc', 'lJyAYoSP3AM', '7gqne5_Yl58',
+  '_yEtQ3j9BKg', 'UsHDlam4nR4', 'xJHSLzpnHdk', 'jTf9P6rnKgI',
+  '_HTDcboOOV4', 'dXC1m4H0zOY', 'XJJsWsv_NC0', 'f0Ng09hZ0vI',
+  'kxcJd-vyBJA', 'iHPfRQfaWm4', 'AoC4Ip0tG5I', 'KQ7_GC-Mwws',
+  '_-VFWxVbFkE', '2bRfH2YNpYc', 'e3wBH7ByZ9U', 'ZqM7gRKBzFk',
+  '2eVuWZcuqSY', 'I8z4D_EmctQ', 'LUvhQ5VFWNk', 'u1Hnz9gTOac',
+  'NIUAkl1AHv4', 'nWDe6ey6tRo', 'fwBWMgO5lz4', '_llIEYG_Fr4',
+  'VBn7rbR5bTg', 'Yz9x497hCUg', '8AYfbj4ZVRM', 'w8ygKXmP9ds'
+];
+
+const TRACK_TITLES = {
+  'SK8bhuGcmmU': 'Terso',
+  'hN3Ey6pkvRU': 'Claro',
+  'xVBP3WpnPkA': 'Apacible',
+  'Xio6N5rmYaE': 'Apretado',
+  'NDodkN0o_No': 'Filo',
+  'dem-zDhfqS8': 'Tu Cuchillo',
+  'Ghd66dTfEqY': '-Hacha()',
+  '1VXSf0SUgFY': 'Oxido y Dagas',
+  'wbSmtxjCxhE': 'Barreras',
+  'QV453XFlwUE': 'MelAnCoLíA',
+  'MG-x3uUuS0g': 'Sobre La Libertad',
+  '6JUFr70lhE0': 'Asinus',
+  '4vr1Ec4NtKM': 'Entronizado',
+  'xbPO9ispr4c': 'Gotico',
+  'mHcox1NbVrI': 'Boxeo Barroco',
+  'lfIWaWnLdtM': 'Destornillado',
+  'Pbxr78ibmdU': 'Historia Cero',
+  'QheqVJWxiQ8': 'Historia número 1000',
+  'fYcMtAdAY9w': 'Guiones',
+  'EQF1G7i56f0': 'Corchetes',
+  'MU63QyOfSY4': 'Cuento de amor en Re',
+  'DQuXCcHY-tc': 'Cuento de amor en Do',
+  'lJyAYoSP3AM': 'Amarillo',
+  '7gqne5_Yl58': 'Rojo',
+  '_yEtQ3j9BKg': 'Mentira',
+  'UsHDlam4nR4': 'Verdad',
+  'xJHSLzpnHdk': 'Memoria',
+  'jTf9P6rnKgI': 'Historia',
+  '_HTDcboOOV4': 'Saltando',
+  'dXC1m4H0zOY': 'Quietud',
+  'XJJsWsv_NC0': 'Rotando',
+  'f0Ng09hZ0vI': 'Rectilíneo',
+  'kxcJd-vyBJA': 'Al costado',
+  'iHPfRQfaWm4': 'En el centro',
+  'AoC4Ip0tG5I': 'A la derecha',
+  'KQ7_GC-Mwws': 'A la Izquierda',
+  '_-VFWxVbFkE': 'Prado',
+  '2bRfH2YNpYc': 'Presto',
+  'e3wBH7ByZ9U': 'Danza',
+  'ZqM7gRKBzFk': 'Paz',
+  '2eVuWZcuqSY': 'Encanto del Infierno',
+  'I8z4D_EmctQ': 'Sin título',
+  'LUvhQ5VFWNk': 'Sin comienzo',
+  'u1Hnz9gTOac': 'Repetido',
+  'NIUAkl1AHv4': 'Veintidós',
+  'nWDe6ey6tRo': 'Siete',
+  'fwBWMgO5lz4': '6174',
+  '_llIEYG_Fr4': 'Nine',
+  'VBn7rbR5bTg': 'Golpe',
+  'Yz9x497hCUg': 'Nublado',
+  '8AYfbj4ZVRM': 'Canción de Amor',
+  'w8ygKXmP9ds': 'Sabino'
+};
+
+function shuffleArray(array) {
+  const arr = [...array];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 let player = null;
 let isPlaying = false;
 let isPlayerReady = false;
 let pendingPlay = false;
 let currentVolume = 80;
 let isMuted = false;
-
-// Uploads Playlist ID de Asterion30 (Canal: UCiA7Vm6_3q3c2CupeEC2G_Q -> Uploads: UUiA7Vm6_3q3c2CupeEC2G_Q)
-const PLAYLIST_ID = 'UUiA7Vm6_3q3c2CupeEC2G_Q';
+let playlistQueue = shuffleArray(ASTERION_TRACKS);
 
 export function initAudioStreamer() {
   const tickerContainer = document.querySelector('.header-audio-ticker');
@@ -48,10 +127,14 @@ export function initAudioStreamer() {
   if (btnShuffle) {
     btnShuffle.addEventListener('click', () => {
       if (!player) return;
-      if (typeof player.setShuffle === 'function') {
-        try { player.setShuffle(true); } catch(e) {}
-      }
-      if (typeof player.nextVideo === 'function') {
+      playlistQueue = shuffleArray(ASTERION_TRACKS);
+      if (typeof player.loadPlaylist === 'function') {
+        try {
+          player.loadPlaylist(playlistQueue, 0, 0);
+          isPlaying = true;
+          updateUIState(true);
+        } catch(e) {}
+      } else if (typeof player.nextVideo === 'function') {
         try { player.nextVideo(); } catch(e) {}
       }
     });
@@ -86,22 +169,20 @@ export function initAudioStreamer() {
     });
   }
 
-  // 2. Registrar el callback global de YouTube Iframe API
+  // 2. Definir callback global de YouTube Iframe API
   window.onYouTubeIframeAPIReady = () => {
     try {
       player = new YT.Player('youtube-audio-player', {
         height: '200',
         width: '200',
         host: 'https://www.youtube.com',
+        videoId: playlistQueue[0],
         playerVars: {
-          listType: 'playlist',
-          list: PLAYLIST_ID,
           origin: window.location.origin,
           enablejsapi: 1,
           autoplay: 0,
           controls: 0,
           loop: 1,
-          shuffle: 1,
           playsinline: 1,
           rel: 0
         },
@@ -116,8 +197,10 @@ export function initAudioStreamer() {
     }
   };
 
-  // 3. Inyección dinámica del script de arranque de YouTube API si no existe
-  if (!document.getElementById('yt-iframe-api-script')) {
+  // 3. Inyección dinámica del script de YouTube API (o ejecución inmediata si ya está cargado)
+  if (window.YT && window.YT.Player) {
+    window.onYouTubeIframeAPIReady();
+  } else if (!document.getElementById('yt-iframe-api-script')) {
     const scriptTag = document.createElement('script');
     scriptTag.id = 'yt-iframe-api-script';
     scriptTag.src = 'https://www.youtube.com/iframe_api';
@@ -142,15 +225,8 @@ function handlePlayClick() {
     }
   } else {
     try {
-      const state = typeof player.getPlayerState === 'function' ? player.getPlayerState() : -1;
-      if (state === -1 || state === 5 || state === 0) {
-        if (typeof player.playVideo === 'function') {
-          player.playVideo();
-        }
-      } else {
-        if (typeof player.playVideo === 'function') {
-          player.playVideo();
-        }
+      if (typeof player.playVideo === 'function') {
+        player.playVideo();
       }
     } catch (e) {
       console.warn('Error al iniciar reproducción:', e);
@@ -161,12 +237,18 @@ function handlePlayClick() {
 function onPlayerReady(event) {
   isPlayerReady = true;
   if (player) {
-    if (typeof player.setShuffle === 'function') {
-      try { player.setShuffle(true); } catch (e) {}
+    try {
+      // Cargar cola aleatoria completa de 52 pistas
+      if (typeof player.cuePlaylist === 'function') {
+        player.cuePlaylist(playlistQueue, 0, 0);
+      }
+      if (typeof player.setVolume === 'function') {
+        player.setVolume(currentVolume);
+      }
+    } catch (e) {
+      console.warn('Error al preparar playlist inicial:', e);
     }
-    if (typeof player.setVolume === 'function') {
-      try { player.setVolume(currentVolume); } catch (e) {}
-    }
+    updateTrackInfo();
     if (pendingPlay) {
       pendingPlay = false;
       handlePlayClick();
@@ -179,21 +261,27 @@ function onPlayerStateChange(event) {
     isPlaying = true;
     updateUIState(true);
     updateTrackInfo();
-  } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+  } else if (event.data === YT.PlayerState.PAUSED) {
     isPlaying = false;
     updateUIState(false);
-  } else if (event.data === YT.PlayerState.BUFFERING) {
+  } else if (event.data === YT.PlayerState.ENDED) {
+    isPlaying = false;
+    updateUIState(false);
+    if (player && typeof player.nextVideo === 'function') {
+      try { player.nextVideo(); } catch (e) {}
+    }
+  } else if (event.data === YT.PlayerState.BUFFERING || event.data === 5 /* CUED */) {
     updateTrackInfo();
   }
 }
 
 function onPlayerError(event) {
   console.warn('YouTube Player Event Error Code:', event.data);
-  // Si una pista no está disponible o tiene restricción de inserción en mobile, avanzar a la siguiente
+  // Si una pista falla o no está disponible, avanzar automáticamente a la siguiente
   if (player && typeof player.nextVideo === 'function') {
     setTimeout(() => {
       try { player.nextVideo(); } catch (e) {}
-    }, 500);
+    }, 400);
   }
 }
 
@@ -201,10 +289,18 @@ function updateTrackInfo() {
   if (!player) return;
   try {
     const videoData = typeof player.getVideoData === 'function' ? player.getVideoData() : null;
-    const title = videoData && videoData.title ? videoData.title : 'Audio Matrix Activo';
+    let title = videoData && videoData.title ? videoData.title : '';
+    const vid = videoData && videoData.video_id ? videoData.video_id : '';
+
+    if ((!title || title === 'Audio Matrix Activo' || title.toLowerCase().includes('video')) && vid && TRACK_TITLES[vid]) {
+      title = TRACK_TITLES[vid];
+    } else if (!title && playlistQueue[0] && TRACK_TITLES[playlistQueue[0]]) {
+      title = TRACK_TITLES[playlistQueue[0]];
+    }
+
     const trackLabel = document.getElementById('tickerTrackTitle');
     if (trackLabel) {
-      trackLabel.textContent = 'Asterion30 — ' + title;
+      trackLabel.textContent = title ? `Asterion30 — ${title}` : 'Asterion30 — Audio Matrix Activo';
     }
   } catch (e) {
     // fallback
