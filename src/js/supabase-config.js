@@ -1,14 +1,44 @@
-import { createClient } from '@supabase/supabase-js';
-
 // js/supabase-config.js
-const SUPABASE_URL = "https://emmglwrqufduvzzlwyfy.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_Ep2BTk52wttSoDLcW4LYYw_L1V8kKSa";
+// Prode Deportivo — Modo Tour / Showcase Mundial 2030 (100% Autónomo sin conexión a DB)
+export const isMock = true;
 
-export const isMock = import.meta.env.DEV && (!SUPABASE_URL || !SUPABASE_ANON_KEY);
-export let supabase = null;
+// Safe dummy stub para asegurar que llamadas residuales no arrojen excepciones
+const createDummyQuery = () => {
+    const builder = {
+        select: () => builder,
+        insert: () => Promise.resolve({ data: [], error: null }),
+        update: () => builder,
+        upsert: () => Promise.resolve({ data: [], error: null }),
+        delete: () => builder,
+        eq: () => builder,
+        neq: () => builder,
+        ilike: () => builder,
+        order: () => builder,
+        limit: () => builder,
+        single: () => Promise.resolve({ data: null, error: null }),
+        then: (resolve) => resolve({ data: [], error: null })
+    };
+    return builder;
+};
 
-if (!isMock) {
-    supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-} else {
-    console.warn("Ejecutando en Modo Mock. Configura SUPABASE_URL y SUPABASE_ANON_KEY para usar la base de datos.");
-}
+export const supabase = {
+    from: () => createDummyQuery(),
+    channel: () => ({
+        on: function() { return this; },
+        subscribe: function() { return this; }
+    }),
+    removeChannel: () => {},
+    rpc: () => Promise.resolve({ data: null, error: null }),
+    storage: {
+        from: () => ({
+            upload: () => Promise.resolve({ data: null, error: null }),
+            getPublicUrl: () => ({ data: { publicUrl: '/assets/avatar.webp' } })
+        })
+    },
+    auth: {
+        getSession: () => Promise.resolve({ data: { session: null }, error: null }),
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
+        signOut: () => Promise.resolve({ error: null })
+    }
+};
+

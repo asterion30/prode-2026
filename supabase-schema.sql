@@ -67,26 +67,19 @@ create policy "Users can insert their own profile"
 
 create policy "Users can update own profile" 
   on public.users for update 
-  using ( auth.uid() = id );
+  using ( auth.uid() = id )
+  with check ( auth.uid() = id );
 
--- Política adicional: permite actualizar cualquier perfil (para el panel admin).
--- La validación real de quién es admin se hace en el frontend.
+-- Política de actualización administrativa: restringida exclusivamente al superadministrador
 create policy "Admin puede actualizar cualquier perfil"
   on public.users for update
-  using ( true )
-  with check ( true );
+  using ( (auth.jwt() ->> 'email') = 'asterion30@gmail.com' )
+  with check ( (auth.jwt() ->> 'email') = 'asterion30@gmail.com' );
 
--- Política permisiva de DELETE para que el admin pueda eliminar usuarios desde el frontend.
--- Para producción con mayor seguridad, reemplazar 'true' por:
---   auth.uid() IN (SELECT id FROM public.users WHERE alias = 'asterion30')
--- pero requeriría que el admin tenga service_role o una Edge Function.
+-- Política de eliminación administrativa: restringida exclusivamente al superadministrador
 create policy "Admin puede eliminar usuarios"
   on public.users for delete
-  using ( true );
-
--- Los admins pueden actualizar cualquier usuario (para el panel de admin)
--- NOTA: La validación de quién es admin se hace en el frontend.
--- Para mayor seguridad en producción, crear una tabla public.admins y usar auth.uid() IN (SELECT id FROM public.admins).
+  using ( (auth.jwt() ->> 'email') = 'asterion30@gmail.com' );
 
 -- Policies for public.matches
 -- Matches can be globally readable
@@ -95,9 +88,15 @@ create policy "Matches are readable by everyone"
   on public.matches for select
   using ( true );
 
-create policy "Matches are insertable by everyone for MOCK sync"
+-- Inserción y actualización de partidos restringida al superadministrador
+create policy "Solo admin puede insertar partidos"
   on public.matches for insert
-  with check ( true );
+  with check ( (auth.jwt() ->> 'email') = 'asterion30@gmail.com' );
+
+create policy "Solo admin puede actualizar partidos"
+  on public.matches for update
+  using ( (auth.jwt() ->> 'email') = 'asterion30@gmail.com' )
+  with check ( (auth.jwt() ->> 'email') = 'asterion30@gmail.com' );
 
 -- Policies for public.predictions
 create policy "Users can view all predictions" 
@@ -110,7 +109,8 @@ create policy "Users can insert their own predictions"
 
 create policy "Users can update their own predictions" 
   on public.predictions for update 
-  using ( auth.uid() = user_id );
+  using ( auth.uid() = user_id )
+  with check ( auth.uid() = user_id );
 
 -- Realtime Configuration
 begin; 
@@ -225,4 +225,30 @@ create policy "Users can update their own especiales"
   on public.especiales for update 
   using ( auth.uid() = user_id )
   with check ( auth.uid() = user_id );
+
+-- ============================================================
+-- EXPLICIT GRANTS FOR SUPABASE DATA API (POST-OCTOBER 2026)
+-- Requerimiento obligatorio: PostgREST exige permisos explícitos
+-- sobre tablas para roles anon, authenticated y service_role.
+-- ============================================================
+grant usage on schema public to anon, authenticated, service_role;
+
+-- Grants for public.users
+grant select on table public.users to anon;
+grant select, insert, update, delete on table public.users to authenticated;
+grant all on table public.users to service_role;
+grant all on table public.users to postgres;
+
+-- Grants for public.matches
+grant select on table public.matches to anon;
+grant select, insert, update, delete on table public.matches to authenticated;
+grant all on table public.matches to service_role;
+grant all on table public.matches to postgres;
+
+-- Grants for public.predictions
+grant select on table public.predictions to anon;
+grant select, insert, update, delete on table public.predictions to authenticated;
+grant all on table public.predictions to service_role;
+grant all on table public.predictions to postgres;
+
 

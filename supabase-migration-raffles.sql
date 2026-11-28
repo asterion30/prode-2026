@@ -56,3 +56,16 @@ CREATE POLICY "Creador puede eliminar sus rifas"
 
 -- Habilitar Realtime para las rifas
 ALTER PUBLICATION supabase_realtime ADD TABLE public.raffles;
+
+-- ============================================================
+-- EXPLICIT GRANTS FOR SUPABASE DATA API (POST-OCTOBER 2026)
+-- Requerimiento obligatorio: PostgREST exige permisos explícitos
+-- sobre tablas para roles anon, authenticated y service_role.
+-- ============================================================
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+
+GRANT SELECT ON TABLE public.raffles TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.raffles TO authenticated;
+GRANT ALL ON TABLE public.raffles TO service_role;
+GRANT ALL ON TABLE public.raffles TO postgres;
+

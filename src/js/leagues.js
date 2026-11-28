@@ -8,8 +8,32 @@ const isMockId = (id) => id && String(id).startsWith("mock_");
 const MOCK_LEAGUES_KEY = "prode_mock_leagues";
 const MOCK_MEMBERS_KEY = "prode_mock_league_members";
 
+const DEFAULT_DEMO_LEAGUES = [
+    {
+        id: "mock_league_scaloneta",
+        name: "Amigos de la Scaloneta",
+        description: "Liga oficial con asado y fernet para el campeón del Mundial.",
+        prizes: "1º Asado completo / 2º Picada y birras / Último lava los platos",
+        invite_code: "SCALO26",
+        owner_id: "mock_admin"
+    },
+    {
+        id: "mock_league_oficina",
+        name: "Prode de la Oficina",
+        description: "Compañeros de trabajo compitiendo punto a punto por el honor.",
+        prizes: "Trofeo del laburo + Desayuno pago por 1 mes",
+        invite_code: "OFFICE26",
+        owner_id: "mock_admin"
+    }
+];
+
 function getMockLeagues() {
-    return JSON.parse(localStorage.getItem(MOCK_LEAGUES_KEY) || "[]");
+    const data = localStorage.getItem(MOCK_LEAGUES_KEY);
+    if (!data) {
+        saveMockLeagues(DEFAULT_DEMO_LEAGUES);
+        return DEFAULT_DEMO_LEAGUES;
+    }
+    return JSON.parse(data);
 }
 
 function saveMockLeagues(leagues) {
@@ -122,37 +146,11 @@ export async function joinLeagueByCode(userId, inviteCode) {
  * Obtiene las ligas a las que pertenece el usuario
  */
 export async function fetchUserLeagues(userId) {
-    if (isMockId(userId)) {
-        const mockMembers = getMockMembers();
-        const mockLeagues = getMockLeagues();
-
-        const userMemberships = mockMembers.filter(m => m.user_id === userId);
-        return userMemberships.map(m => {
-            const league = mockLeagues.find(l => l.id === m.group_id);
-            return {
-                status: m.status,
-                user_groups: league
-            };
-        }).filter(item => item.user_groups);
-    }
-
-    const { data, error } = await supabase
-        .from('group_members')
-        .select(`
-            status,
-            user_groups (
-                id,
-                name,
-                description,
-                prizes,
-                invite_code,
-                owner_id
-            )
-        `)
-        .eq('user_id', userId);
-    
-    if (error) throw error;
-    return data;
+    const mockLeagues = getMockLeagues();
+    return mockLeagues.map(league => ({
+        status: 'active',
+        user_groups: league
+    }));
 }
 
 /**

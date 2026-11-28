@@ -11,7 +11,8 @@ function escapeHTML(str) {
         .replace(/'/g, "&#039;");
 }
 
-import { initAuth, loginWithEmail, getCurrentUser, updateAvatarUrl, signInWithSocial, loginMockUser, logOut } from "./auth.js";
+import { initAuth, loginWithEmail, getCurrentUser, updateAvatarUrl, signInWithSocial, loginMockUser, logOut, startTourSession } from "./auth.js";
+import { initTour, startTour } from "./tour.js";
 import { subscribeToMatches, subscribeToUserPredictions, savePrediction } from "./matches.js";
 import { supabase, isMock } from "./supabase-config.js";
 import { subscribeToRanking } from "./ranking.js";
@@ -330,6 +331,9 @@ initAuth((user, alias, score, avatarUrl) => {
             
             // Process pending invite code if any
             handlePendingInvite(user.uid || user.id);
+
+            // Iniciar Tour Interactivo si corresponde
+            initTour();
         }
 
         hideLoader();
@@ -345,44 +349,25 @@ initAuth((user, alias, score, avatarUrl) => {
 });
 
 // =======================
-// LOGIN LOGIC (Google & Mock)
+// TOUR SHOWCASE 2030 LOGIC
 // =======================
-const btnGoogleLogin = document.getElementById("btn-google-login");
-const mockLoginContainer = document.getElementById("mock-login-container");
-const btnMockLogin = document.getElementById("btn-mock-login");
-const mockAliasInput = document.getElementById("mock-alias-input");
+const btnStartTour = document.getElementById("btn-start-tour");
+const tourAliasInput = document.getElementById("tour-alias-input");
+const btnRestartTour = document.getElementById("btn-restart-tour");
 
-// Mostrar contenedor de mock si isMock es true o si se pasa ?mock=true en la URL
-const urlParams = new URLSearchParams(window.location.search);
-const hasMockParam = urlParams.get('mock') === 'true';
-
-if (mockLoginContainer && (isMock || hasMockParam)) {
-    mockLoginContainer.classList.remove("hidden");
-}
-
-if (btnGoogleLogin) {
-    btnGoogleLogin.addEventListener("click", async () => {
+if (btnStartTour) {
+    btnStartTour.addEventListener("click", () => {
+        const alias = tourAliasInput && tourAliasInput.value.trim() ? tourAliasInput.value.trim() : "Visitante Prode";
         showLoader();
-        loginError.classList.add("hidden");
-        try {
-            await signInWithSocial('google');
-        } catch (err) {
-            loginError.textContent = "Error de conexión con Google: " + err.message;
-            loginError.classList.remove("hidden");
-            hideLoader();
-        }
+        startTourSession(alias);
+        sessionStorage.setItem("prode_trigger_tour", "true");
+        location.reload();
     });
 }
 
-if (btnMockLogin) {
-    btnMockLogin.addEventListener("click", () => {
-        const alias = mockAliasInput ? mockAliasInput.value.trim() : '';
-        if (!alias) {
-            alert("Por favor ingresa un nombre para el usuario mock.");
-            return;
-        }
-        showLoader();
-        loginMockUser(alias);
+if (btnRestartTour) {
+    btnRestartTour.addEventListener("click", () => {
+        startTour(0);
     });
 }
 

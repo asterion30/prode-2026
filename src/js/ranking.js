@@ -1,12 +1,16 @@
 // js/ranking.js
 import { supabase, isMock } from "./supabase-config.js";
 
-// Mock Data for testing
+// Mock Data para el Tour / Showcase 2030
 export const MOCK_RANKING = [
-    { alias: "MessiFan99", score: 15 },
-    { alias: "PepeMundial", score: 12 },
-    { alias: "DibuKeeper", score: 9 },
-    { alias: "GoleadorOK", score: 4 },
+    { id: "mock_1", alias: "MessiFan99", displayName: "Leo M. (Rosario)", score: 182, exact_matches: 14, avatar_url: "/assets/avatar.webp" },
+    { id: "mock_2", alias: "DibuKeeper", displayName: "Emi M. (Mar del Plata)", score: 168, exact_matches: 11, avatar_url: "/assets/avatar.webp" },
+    { id: "mock_3", alias: "ScalonetaLover", displayName: "Lautaro M.", score: 154, exact_matches: 9, avatar_url: "/assets/avatar.webp" },
+    { id: "mock_4", alias: "PepeMundial", displayName: "Pepe Sand", score: 139, exact_matches: 8, avatar_url: "/assets/avatar.webp" },
+    { id: "mock_5", alias: "GoleadorOK", displayName: "Julián Á.", score: 125, exact_matches: 7, avatar_url: "/assets/avatar.webp" },
+    { id: "mock_6", alias: "KunProde", displayName: "Sergio A.", score: 112, exact_matches: 6, avatar_url: "/assets/avatar.webp" },
+    { id: "mock_7", alias: "AngelitoFideo", displayName: "Ángel Di M.", score: 98, exact_matches: 5, avatar_url: "/assets/avatar.webp" },
+    { id: "mock_8", alias: "RodrigoMotor", displayName: "Rodri De P.", score: 84, exact_matches: 4, avatar_url: "/assets/avatar.webp" },
 ];
 
 export function subscribeToRanking(callback) {
