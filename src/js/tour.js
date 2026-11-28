@@ -128,6 +128,7 @@ export function startTour(fromIndex = 0) {
     if (!tourOverlay) createTourOverlay();
     tourOverlay.classList.remove("hidden");
     tourOverlay.classList.add("flex");
+    tourOverlay.style.setProperty("display", "flex", "important");
     renderStep(currentStepIndex);
 }
 
@@ -135,6 +136,7 @@ export function endTour() {
     if (tourOverlay) {
         tourOverlay.classList.add("hidden");
         tourOverlay.classList.remove("flex");
+        tourOverlay.style.setProperty("display", "none", "important");
     }
     // Remove any highlight classes
     document.querySelectorAll(".tour-highlight").forEach(el => el.classList.remove("tour-highlight"));

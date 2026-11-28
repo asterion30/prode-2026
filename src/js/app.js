@@ -243,7 +243,9 @@ initAuth((user, alias, score, avatarUrl) => {
     if (user && alias) {
         // Logged In
         loginView.classList.add("hidden");
+        loginView.style.setProperty("display", "none", "important");
         mainView.classList.remove("hidden");
+        mainView.style.setProperty("display", "flex", "important");
         if (appContainer) appContainer.classList.add("md:h-[800px]");
         userAliasDisplay.textContent = alias || 'Usuario';
         userPointsDisplay.textContent = `${score} pts`;
@@ -340,7 +342,9 @@ initAuth((user, alias, score, avatarUrl) => {
     } else {
         // Logged Out
         mainView.classList.add("hidden");
+        mainView.style.setProperty("display", "none", "important");
         loginView.classList.remove("hidden");
+        loginView.style.setProperty("display", "flex", "important");
         if (appContainer) appContainer.classList.remove("md:h-[800px]");
         const adminChicanaPanel = document.getElementById("admin-chicana-upload-panel");
         if (adminChicanaPanel) adminChicanaPanel.classList.add("hidden");
@@ -358,10 +362,31 @@ const btnRestartTour = document.getElementById("btn-restart-tour");
 if (btnStartTour) {
     btnStartTour.addEventListener("click", () => {
         const alias = tourAliasInput && tourAliasInput.value.trim() ? tourAliasInput.value.trim() : "Visitante Prode";
-        showLoader();
-        startTourSession(alias);
-        sessionStorage.setItem("prode_trigger_tour", "true");
-        location.reload();
+        const userData = startTourSession(alias);
+        
+        // Cambio de vista inmediato y fluido sin recarga de página
+        loginView.classList.add("hidden");
+        loginView.style.setProperty("display", "none", "important");
+        mainView.classList.remove("hidden");
+        mainView.style.setProperty("display", "flex", "important");
+        if (appContainer) appContainer.classList.add("md:h-[800px]");
+        
+        userAliasDisplay.textContent = userData.alias;
+        userPointsDisplay.textContent = `${userData.score} pts`;
+        userAvatarImg.setAttribute('src', userData.avatarUrl || '/assets/avatar.webp');
+
+        if (!isAppInitialized) {
+            setupAppSubscriptions(userData.uid);
+            renderStageTabs();
+            initEspecialesView();
+            isAppInitialized = true;
+            initTour();
+        }
+        hideLoader();
+        // Disparar tour guiado inmediatamente
+        setTimeout(() => {
+            startTour(0);
+        }, 150);
     });
 }
 
